@@ -28,6 +28,13 @@ const PASOS = {
   vestidor: ['Altura del techo y el largo de cada pared.', 'Ventanas, puertas y enchufes de cada pared.', 'Los cuerpos de cada pared, de izquierda a derecha, con su interior.', 'Revisa los avisos y pulsa «Terminar y ver resumen».'],
   nota: ['Escribe lo que necesites recordar.', 'Añade medidas sueltas, fotos o un croquis con los botones de abajo.'],
 };
+// Palabras del oficio de cada ficha, para quien empieza.
+const PALABRAS = {
+  cocina: 'Rinconero: mueble de esquina · Cajonero: bajo con cajones · Escobero: columna para escobas · Despensero: columna con baldas para comida · Columna: mueble del suelo al techo · Semicolumna: del suelo hasta media altura · Hueco: espacio vacío entre muebles · Alto campana: alto que esconde la campana.',
+  puerta: 'Premarco: el marco de madera que deja el albañil en el hueco · Tapetas: las molduras que tapan la junta entre el marco y la pared · Tabique: el grueso de la pared · Condena: pestillo para cerrar el baño o el dormitorio desde el interior · Vidriera: puerta con cristal · Paño fijo: parte de la puerta que no abre, a un lado.',
+  armario: 'Hojas: cuántas puertas lleva · Rodapié: el zócalo del suelo · Diagonales: de esquina a esquina, para ver si el hueco está en escuadra · Cuerpos: las partes del armario por dentro, de izquierda a derecha.',
+  vestidor: 'Cuerpos: cada módulo del vestidor, de izquierda a derecha · Barra: para colgar ropa · Balda: estante · Zapatero: baldas para zapatos · Pantalonero: barras que salen para colgar pantalones.',
+};
 export function comoRellenar(tipo, subtipo) {
   const clave = subtipo === 'vestidor' ? 'vestidor' : tipo, pasos = PASOS[clave];
   if (!pasos) return null;
@@ -36,6 +43,7 @@ export function comoRellenar(tipo, subtipo) {
   caja.addEventListener('toggle', () => ls.set('med-ayuda-' + clave, caja.open ? null : 'cerrada'));
   caja.append(h('summary', {}, 'Cómo rellenar esta ficha'),
     h('ol', {}, pasos.map(p => h('li', {}, p))),
+    PALABRAS[clave] ? h('p', { class: 'ayuda palabras', 'data-acc': 'palabras' }, h('b', {}, 'Palabras: '), PALABRAS[clave]) : null,
     h('p', { class: 'ayuda' }, 'Se guarda solo mientras escribes. ', h('a', { href: GUIA + '#' + clave, target: '_blank', rel: 'noopener' }, 'Más ayuda en la guía de uso'), '. Toca el título para plegar esta explicación.'));
   return caja;
 }

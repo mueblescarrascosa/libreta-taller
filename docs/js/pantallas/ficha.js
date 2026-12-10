@@ -379,7 +379,8 @@ export async function pintarFicha(App, id) {
       (() => { const t = h('b', {}, 'Paredes de frente'); return plegarCaja(h('div', { class: 'tarjeta tarjeta-alzado' }, t, botonesAlzado, zonaAlzado), t, 'lat:alzado'); })(),
       (() => { const t = h('b', {}, 'Perspectiva'); return plegarCaja(h('div', { class: 'tarjeta tarjeta-perspectiva' }, t, zonaPersp), t, 'lat:perspectiva'); })(),
       tarjetaConsejos(), tarjetaDisenar(repintar), tarjetaInstalaciones(repintar),
-      ficha.tipo === 'cocina' ? tarjetaTeowin({ App, ficha, trabajo, d, guardarYa, plegarCaja }) : null),
+      // TeoWin solo en el ordenador (Chrome o Edge, que dejan elegir su carpeta): en el móvil no sirve y confunde.
+      ficha.tipo === 'cocina' && typeof window.showDirectoryPicker === 'function' ? tarjetaTeowin({ App, ficha, trabajo, d, guardarYa, plegarCaja }) : null),
     h('h2', {}, 'Paredes'),
     zona,
     h('button', { type: 'button', class: 'ancho', 'data-acc': 'anadir-pared', onclick: () => { d.paredes.push(paredNueva(d.paredes)); cambio(); repintar(); } }, '+ Añadir pared')];
@@ -450,7 +451,7 @@ export async function pintarFicha(App, id) {
           }));
       reemplazar(zonaD,
         h('small', { class: 'ayuda' }, 'Marca las paredes donde va la cocina (y, si quieres, desde dónde hasta dónde) y los electrodomésticos. Propone cocinas enteras —lineal, en L o en U— con rinconero en las esquinas, altos encima y siempre espacio de trabajo. No cambia nada hasta que apliques una.'),
-        ...filas, h('small', { class: 'ayuda' }, 'Electrodomésticos:'), electros,
+        ...filas, h('div', { class: 'campo' }, h('label', { class: 'et' }, 'Electrodomésticos')), electros,
         h('div', { class: 'campo' }, h('label', { class: 'et' }, 'Quien más cocina es'), segmentado({ acc: 'disenar-mano', opciones: [['diestro', 'Diestro'], ['zurdo', 'Zurdo']], valor: mano, alCambiar: v => { mano = v || 'diestro'; } })),
         h('button', { type: 'button', class: 'prin', 'data-acc': 'disenar', onclick: () => {
           const lista = Object.values(sel);
@@ -469,6 +470,7 @@ export async function pintarFicha(App, id) {
       t.textContent = 'Consejos de diseño' + (c.length ? ' (' + c.length + ')' : '');
       const nota = pu ? h('div', { class: 'puntuacion', 'data-acc': 'puntuacion' },
         h('p', {}, h('b', {}, 'Puntuación: ' + pu.total + '/100'), ' · almacenaje ' + pu.almacenaje.nota + ' · usabilidad ' + pu.usabilidad.nota),
+        h('small', { class: 'ayuda' }, 'Almacenaje: cuánto cabe guardado. Usabilidad: lo cómoda que es de usar. De 0 a 100: cuanto más, mejor.'),
         pu.almacenaje.detalle.length ? h('small', { class: 'ayuda' }, pu.almacenaje.detalle.join(', ')) : null,
         ...pu.almacenaje.mejoras.map(m => h('small', { class: 'ayuda' }, '↑ ' + m)),
         // La mejor combinación posible sin tocar los electrodomésticos: se enseña al lado y se aplica si se quiere

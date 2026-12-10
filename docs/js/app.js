@@ -103,7 +103,18 @@ const App = {
   async alTocarEstado() {
     if (App.sincro.ultimoError() === 'sesion') return pintarEntrada();
     if ((await App.sincro.rechazadas()).length) return App.ir('#/pendientes');
+    // Que se vea qué significa la nube (en el móvil no hay «pasar el ratón»).
+    const el = document.querySelector('[data-acc="estado"]'), n = await App.sincro.pendientes();
+    App.nota(n ? (el && el.title) + '. Subiendo ahora…' : 'Todo guardado en la nube.');
     App.sincro.sincronizar();
+  },
+
+  // Aviso corto abajo, que se va solo.
+  nota(texto) {
+    document.querySelectorAll('.nota-breve').forEach(x => x.remove());
+    const n = h('div', { class: 'nota-breve', role: 'status', 'data-acc': 'nota-breve' }, texto);
+    document.body.append(n);
+    setTimeout(() => n.remove(), 4000);
   },
 
   // Trabajos borrados que siguen teniendo fichas vivas (de otro móvil): vuelven.

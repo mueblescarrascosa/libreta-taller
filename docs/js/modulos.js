@@ -70,7 +70,7 @@ export function instalacionDe(m, d) {
 }
 export const esLibre = (m, d) => ['libre', 'americano'].includes(instalacionDe(m, d));
 // Nombre corto para los botones (en el resumen y la planta sigue el completo).
-export const CORTO_MODULO = { alto_abierto: 'Abierto', campana_deco: 'Campana deco.', columna_hmo: 'Col. H/MO', columna_frigo: 'Col. frigo', columna_electro: 'Col. electro abajo', columna_desayuno: 'Desayunador', semicolumna: 'Semicolumna', escobero: 'Escobero', despensero: 'Despensero', lavavajillas: 'Lavavaj.', alto_campana: 'Alto campana', alto_micro: 'Alto micro', alto_frigo: 'Alto s/frigo' };
+export const CORTO_MODULO = { alto_abierto: 'Abierto (sin puertas)', campana_deco: 'Campana decorativa', columna_hmo: 'Horno y microondas', columna_frigo: 'Frigorífico', columna_electro: 'Electro abajo', columna_desayuno: 'Desayunador', semicolumna: 'Semicolumna', escobero: 'Escobero', despensero: 'Despensero', lavavajillas: 'Lavavajillas', alto_campana: 'Alto campana', alto_micro: 'Microondas', alto_frigo: 'Sobre frigorífico' };
 
 // Anchos habituales en España (mm) por tipo de mueble; los demás usan la lista general de Ajustes. Siempre se puede escribir otro.
 const ANCHOS_TIPO = {
