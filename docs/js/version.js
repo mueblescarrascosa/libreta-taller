@@ -4,6 +4,8 @@ import { h } from './util.js';
 
 export function vigilarVersion(sw, alNueva) {
   let habia = !!sw.controller;
+  // La app abre desde la copia guardada; si por detrás llegó un archivo nuevo, el service worker lo dice.
+  sw.addEventListener('message', ev => { if (ev.data && ev.data.tipo === 'actualizacion') alNueva(); });
   sw.addEventListener('controllerchange', () => {
     if (habia) alNueva();
     habia = true;
