@@ -7,6 +7,26 @@ import { leerMedida, verMedida } from '../unidades.js';
 import { copiaSeguridad } from '../trabajos.js';
 import { PRECIOS_ML, NOMBRE_PRECIO, RECARGO_PCT, PRECIOS_EXTRA, NOMBRE_EXTRA, preciosExtraDe } from '../coste.js';
 
+// Cambiar la contraseña de la cuenta (la misma en Libreta, Facturas y Lotería: es la misma cuenta).
+function cambiarClave(App) {
+  const caja = h('details', { class: 'cambiar-clave' });
+  const p1 = h('input', { type: 'password', 'data-acc': 'clave-nueva', placeholder: 'Contraseña nueva', autocomplete: 'new-password', minlength: '8' });
+  const p2 = h('input', { type: 'password', 'data-acc': 'clave-repite', placeholder: 'Repite la contraseña nueva', autocomplete: 'new-password' });
+  const msg = h('p', { class: 'aviso', role: 'status' });
+  const form = h('form', { onsubmit: async ev => {
+    ev.preventDefault();
+    if (p1.value.length < 8) { msg.textContent = 'Pon al menos 8 letras o números.'; return; }
+    if (p1.value !== p2.value) { msg.textContent = 'No coinciden.'; return; }
+    msg.textContent = 'Guardando…';
+    const r = await App.nube.cambiarClave(p1.value);
+    if (!r.ok) { msg.textContent = r.error; return; }
+    p1.value = p2.value = '';
+    msg.textContent = 'Contraseña cambiada. Vale también para Facturas y Lotería.';
+  } }, p1, p2, h('button', { type: 'submit', 'data-acc': 'guardar-clave' }, 'Guardar contraseña'), msg);
+  caja.append(h('summary', {}, 'Cambiar contraseña'), form);
+  return caja;
+}
+
 // Lista editable: quitar, subir, añadir y volver a los valores de fábrica.
 // numeros: medidas en mm que se ven y se escriben en cm; si no, pares [clave, texto].
 function listaEditable(App, k, titulo, numeros, ayuda) {
@@ -160,6 +180,9 @@ export async function pintarAjustes(App, pestana) {
     h('div', { class: 'tarjeta' },
       h('p', {}, App.email),
       h('button', { type: 'button', 'data-acc': 'sincronizar', onclick: () => App.sincro.sincronizar() }, 'Sincronizar ahora'),
+      cambiarClave(App),
+      window.PinApp ? h('button', { type: 'button', 'data-acc': 'pin', onclick: () => window.PinApp.cambiar() }, window.PinApp.tienePin() ? 'Cambiar PIN' : 'Crear PIN') : '',
+      h('small', { class: 'ayuda' }, 'Con el PIN abres la app en este dispositivo sin poner la contraseña. Es el mismo en todas las apps de Muebles Carrascosa.'),
       h('button', { type: 'button', 'data-acc': 'salir', onclick: async () => {
         const n = await App.sincro.pendientes();
         if (n && !confirm('Hay ' + n + ' cambios sin subir. Se quedan en este dispositivo y subirán cuando vuelvas a entrar. ¿Salir?')) return;

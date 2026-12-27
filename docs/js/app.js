@@ -135,7 +135,7 @@ function nubeSinConexion() {
   const falla = async () => { const e = new Error('sin librería'); e.tipo = 'red'; throw e; };
   return {
     entrar: async () => ({ ok: false, error: 'Sin conexión. Inténtalo cuando tengas cobertura.' }),
-    salir: async () => {}, crear: falla, actualizar: falla, leerFila: falla, cambiosDesde: falla, subirArchivo: falla, bajarArchivo: falla,
+    salir: async () => {}, cambiarClave: async () => ({ ok: false, error: 'Sin conexión. Inténtalo cuando tengas cobertura.' }), crear: falla, actualizar: falla, leerFila: falla, cambiosDesde: falla, subirArchivo: falla, bajarArchivo: falla,
   };
 }
 
