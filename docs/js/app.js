@@ -201,6 +201,12 @@ async function arrancar() {
   letraGrande();
   pedirAlmacenFijo();
   App.almacen = await abrirAlmacen();
+  // 28/12/2026: la nube pasó a la base «trabajo». La sesión de la base anterior ya no vale: se pide entrar otra vez.
+  if ((await App.almacen.getMeta('base')) !== 'trabajo') {
+    try { localStorage.removeItem('medidas-auth'); } catch (e) { /* sin almacenamiento */ }
+    await App.almacen.setMeta('uid', null);
+    await App.almacen.setMeta('base', 'trabajo');
+  }
   App.email = (await App.almacen.getMeta('email')) || '';
   // La cuenta se recuerda aquí para poder abrir la app sin cobertura aunque el token haya caducado.
   App.uid = await App.almacen.getMeta('uid');
