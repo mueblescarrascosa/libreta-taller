@@ -27,7 +27,7 @@ export function crearNube(sb) {
       if (!error) return { ok: true };
       if (!error.status) return { ok: false, error: 'Sin conexión. Inténtalo cuando tengas cobertura.' };
       if (/same/i.test(error.message)) return { ok: false, error: 'Es la misma contraseña que ya tenías.' };
-      if (/weak|short|least/i.test(error.message)) return { ok: false, error: 'Demasiado corta o fácil. Pon al menos 8 letras y números.' };
+      if (/weak|short|least/i.test(error.message)) return { ok: false, error: 'Demasiado corta o fácil. Pon al menos 10 letras y números.' };
       return { ok: false, error: 'No se ha podido cambiar: ' + error.message };
     },
     async crear(tabla, fila) {

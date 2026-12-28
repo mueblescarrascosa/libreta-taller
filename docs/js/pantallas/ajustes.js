@@ -10,12 +10,12 @@ import { PRECIOS_ML, NOMBRE_PRECIO, RECARGO_PCT, PRECIOS_EXTRA, NOMBRE_EXTRA, pr
 // Cambiar la contraseña de la cuenta (la misma en Libreta, Facturas y Lotería: es la misma cuenta).
 function cambiarClave(App) {
   const caja = h('details', { class: 'cambiar-clave' });
-  const p1 = h('input', { type: 'password', 'data-acc': 'clave-nueva', placeholder: 'Contraseña nueva', autocomplete: 'new-password', minlength: '8' });
+  const p1 = h('input', { type: 'password', 'data-acc': 'clave-nueva', placeholder: 'Contraseña nueva', autocomplete: 'new-password', minlength: '10' });
   const p2 = h('input', { type: 'password', 'data-acc': 'clave-repite', placeholder: 'Repite la contraseña nueva', autocomplete: 'new-password' });
   const msg = h('p', { class: 'aviso', role: 'status' });
   const form = h('form', { onsubmit: async ev => {
     ev.preventDefault();
-    if (p1.value.length < 8) { msg.textContent = 'Pon al menos 8 letras o números.'; return; }
+    if (p1.value.length < 10) { msg.textContent = 'Pon al menos 10 letras o números.'; return; }
     if (p1.value !== p2.value) { msg.textContent = 'No coinciden.'; return; }
     msg.textContent = 'Guardando…';
     const r = await App.nube.cambiarClave(p1.value);
