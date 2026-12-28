@@ -21,6 +21,17 @@ export function crearNube(sb) {
       if (error) return { ok: false, error: error.status ? 'Correo o contraseña incorrectos.' : 'Sin conexión. Inténtalo cuando tengas cobertura.' };
       return { ok: true, uid: data.user.id, email: data.user.email };
     },
+    // Entrar con Google: solo para correos que ya tienen cuenta (las altas están cerradas en Supabase).
+    // Vuelve con ?code=… (flujo PKCE, para no pisar las rutas con #) y la librería lo cambia por la sesión.
+    async entrarGoogle() {
+      const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } });
+      return error ? { ok: false, error: 'No se pudo abrir Google. Inténtalo otra vez.' } : { ok: true };
+    },
+    async sesionActual() {
+      const { data } = await sb.auth.getSession();
+      const u = data && data.session && data.session.user;
+      return u ? { uid: u.id, email: u.email } : null;
+    },
     async salir() { await sb.auth.signOut({ scope: 'local' }); },
     async cambiarClave(pass) {
       const { error } = await sb.auth.updateUser({ password: pass });

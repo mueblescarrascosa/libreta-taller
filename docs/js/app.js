@@ -135,6 +135,7 @@ function nubeSinConexion() {
   const falla = async () => { const e = new Error('sin librería'); e.tipo = 'red'; throw e; };
   return {
     entrar: async () => ({ ok: false, error: 'Sin conexión. Inténtalo cuando tengas cobertura.' }),
+    entrarGoogle: async () => ({ ok: false, error: 'Sin conexión. Inténtalo cuando tengas cobertura.' }), sesionActual: async () => null,
     salir: async () => {}, cambiarClave: async () => ({ ok: false, error: 'Sin conexión. Inténtalo cuando tengas cobertura.' }), crear: falla, actualizar: falla, leerFila: falla, cambiosDesde: falla, subirArchivo: falla, bajarArchivo: falla,
   };
 }
@@ -156,7 +157,12 @@ function pintarEntrada(aviso) {
     if (!location.hash) location.hash = '#/';
     await ruta();
     App.sincro.sincronizar();
-  } }, h('h1', {}, 'Libreta Taller'), email, pass, h('button', { type: 'submit', class: 'prin', 'data-acc': 'entrar' }, 'Entrar'), msg);
+  } }, h('h1', {}, 'Libreta Taller'), email, pass, h('button', { type: 'submit', class: 'prin', 'data-acc': 'entrar' }, 'Entrar'),
+  h('button', { type: 'button', 'data-acc': 'google', onclick: async () => {
+    msg.textContent = 'Abriendo Google…';
+    const r = await App.nube.entrarGoogle();
+    if (!r.ok) msg.textContent = r.error;
+  } }, 'Entrar con Google'), msg);
   raiz.append(form);
 }
 
@@ -213,8 +219,22 @@ async function arrancar() {
   await App.cargarAjustes();
   // Sin la librería (sin cobertura y sin copia guardada) la app abre igual: todo queda pendiente de subir.
   App.nube = window.supabase
-    ? crearNube(window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { storageKey: 'medidas-auth', persistSession: true, autoRefreshToken: true } }))
+    ? crearNube(window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { storageKey: 'medidas-auth', persistSession: true, autoRefreshToken: true, flowType: 'pkce' } }))
     : nubeSinConexion();
+  // Vuelta de «Entrar con Google» (?code=… o ?error=…): se apunta la cuenta y se limpia la dirección.
+  const vuelta = new URLSearchParams(location.search);
+  let avisoGoogle = '';
+  if (vuelta.has('code') || vuelta.has('error')) {
+    if (vuelta.has('error')) avisoGoogle = /signup|not allowed/i.test(vuelta.get('error_description') || '') ? 'Esa cuenta de Google no tiene acceso. Elige la cuenta del trabajo.' : 'No se pudo entrar con Google. Inténtalo otra vez.';
+    const s = await App.nube.sesionActual();
+    if (s) {
+      App.uid = s.uid; App.email = s.email;
+      await App.almacen.setMeta('uid', s.uid);
+      await App.almacen.setMeta('email', s.email);
+      await App.cargarAjustes();
+    } else if (!avisoGoogle) avisoGoogle = 'No se pudo entrar con Google. Inténtalo otra vez.';
+    history.replaceState(null, '', location.pathname + (location.hash || '#/'));
+  }
   App.sincro = crearSincro({ almacen: App.almacen, nube: App.nube });
   App.sincro.alCambiar(async hayCambios => {
     if (hayCambios) { await App.cargarAjustes(); await App.recuperarTrabajos(); }
@@ -230,7 +250,7 @@ async function arrancar() {
   // Fichas que se quedaron vacías (por ejemplo, si se cerró la app recién creada): fuera.
   if (App.uid) for (const f of vivos(await App.almacen.todos('fichas'))) await descartarVacio(App, f);
   if (App.uid) await App.recuperarTrabajos();
-  await ruta();
+  if (avisoGoogle && !App.uid) pintarEntrada(avisoGoogle); else await ruta();
   if (App.uid) App.sincro.sincronizar();
   limpiarFotos();
   if ('serviceWorker' in navigator && location.protocol === 'https:') {

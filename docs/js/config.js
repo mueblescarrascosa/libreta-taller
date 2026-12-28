@@ -2,7 +2,7 @@
 // Base «trabajo» desde el 28/12/2026 (antes estaba en la personal, ezbzllaowdcouwtretdg).
 export const SUPABASE_URL = 'https://kseyndjbmkaflpoqitsj.supabase.co';
 export const SUPABASE_KEY = 'sb_publishable_CbwajQX7DgAoK3fV6GVU5g_18CWeqMG';
-export const VERSION = '1.54.0';
+export const VERSION = '1.55.0';
 // Nombre que sale en los resúmenes y PDF (se le pasan a albañiles, fontaneros, electricistas…).
 export const EMPRESA = 'Muebles Carrascosa';
 export const COPYRIGHT = '© 2026 Alfonso Carrascosa Martínez';
